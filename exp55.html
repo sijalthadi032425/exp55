@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan EMI Calculator</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .calculator-container {
+            width: 350px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #007bff;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .results-section {
+            margin-top: 25px;
+        }
+        .result-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .result-box span:first-child {
+            text-align: left;
+        }
+        .result-box span:last-child {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <h1>Loan EMI Calculator</h1>
+        <div class="input-group">
+            <label for="loan-amount">Loan Amount (Rs.):</label>
+            <input type="number" id="loan-amount" value="500000">
+        </div>
+        <div class="input-group">
+            <label for="annual-interest-rate">Annual Interest Rate (%):</label>
+            <input type="number" id="annual-interest-rate" value="15">
+        </div>
+        <div class="input-group">
+            <label for="tenure-years">Tenure (Years):</label>
+            <input type="number" id="tenure-years" value="5">
+        </div>
+
+        <div class="results-section">
+            <div class="result-box">
+                <span>Loan Amount:</span>
+                <span id="loan-amount-result">₹500000</span>
+            </div>
+            <div class="result-box">
+                <span>Total Interest:</span>
+                <span id="total-interest-result">₹213698</span>
+            </div>
+            <div class="result-box">
+                <span>EMI:</span>
+                <span id="emi-result">₹13915</span>
+            </div>
+            <div class="result-box">
+                <span>Total Repayment:</span>
+                <span id="total-repayment-result">₹713698</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get references to all input and result elements
+        const loanAmountInput = document.getElementById('loan-amount');
+        const annualRateInput = document.getElementById('annual-interest-rate');
+        const tenureYearsInput = document.getElementById('tenure-years');
+
+        const loanAmountResult = document.getElementById('loan-amount-result');
+        const totalInterestResult = document.getElementById('total-interest-result');
+        const emiResult = document.getElementById('emi-result');
+        const totalRepaymentResult = document.getElementById('total-repayment-result');
+
+        // Function to calculate and update all values
+        function calculateAndDisplayResults() {
+            // Get values from inputs and convert to numbers
+            const P = parseFloat(loanAmountInput.value); // Principal
+            const annualRate = parseFloat(annualRateInput.value);
+            const years = parseFloat(tenureYearsInput.value);
+
+            // Validate inputs
+            if (isNaN(P) || isNaN(annualRate) || isNaN(years) || P <= 0 || annualRate < 0 || years <= 0) {
+                // You can add an error message here if you want
+                return;
+            }
+
+            // Convert annual rate to monthly rate (r)
+            const r = (annualRate / 12) / 100;
+
+            // Convert tenure in years to months (n)
+            const n = years * 12;
+
+            // EMI Calculation Formula
+            // EMI = P * r * (1 + r)^n / ((1 + r)^n - 1)
+            let emi = 0;
+            if (r === 0) {
+                 emi = P / n; // For 0% interest, EMI is simple division
+            } else {
+                 emi = P * r * Math.pow((1 + r), n) / (Math.pow((1 + r), n) - 1);
+            }
+
+            // Calculate total repayment and total interest
+            const totalRepayment = emi * n;
+            const totalInterest = totalRepayment - P;
+
+            // Update the display with the calculated values
+            loanAmountResult.textContent = `₹${Math.round(P).toLocaleString('en-IN')}`;
+            emiResult.textContent = `₹${Math.round(emi).toLocaleString('en-IN')}`;
+            totalInterestResult.textContent = `₹${Math.round(totalInterest).toLocaleString('en-IN')}`;
+            totalRepaymentResult.textContent = `₹${Math.round(totalRepayment).toLocaleString('en-IN')}`;
+        }
+
+        // Add event listeners to the input fields to recalculate on change
+        loanAmountInput.addEventListener('input', calculateAndDisplayResults);
+        annualRateInput.addEventListener('input', calculateAndDisplayResults);
+        tenureYearsInput.addEventListener('input', calculateAndDisplayResults);
+
+        // Initial calculation on page load
+        document.addEventListener('DOMContentLoaded', calculateAndDisplayResults);
+
+    </script>
+</body>
+</html>
